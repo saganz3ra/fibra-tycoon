@@ -1,0 +1,13 @@
+{
+  "saveVersion": 1,
+  "money": 1234.5,
+  "runEarnings": 5000,
+  "lifetimeEarnings": 9000,
+  "shares": 2,
+  "owned": { "tecnico": 12, "drop_cto": 3, "gerador_removido": 7 },
+  "upgrades": ["u01_fusionadora", "upgrade_removido"],
+  "secondsToNextEvent": 120.5,
+  "totalClicks": 321,
+  "prestigeCount": 1,
+  "lastSeenUtc": "2026-12-01T10:00:00.000Z"
+}

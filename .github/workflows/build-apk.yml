@@ -1,0 +1,55 @@
+# Compila, testa e gera o APK na nuvem do GitHub (sem precisar de Flutter no PC).
+# Como usar: suba o projeto para um repositório no GitHub. A cada push na
+# branch main (ou em Actions > "Build APK" > Run workflow), o APK fica em
+# Actions > execução > Artifacts > fibra-tycoon-apk.
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # O repositório não versiona android/ e ios/: o Flutter gera aqui.
+      - name: Gerar pastas de plataforma
+        run: flutter create . --platforms=android --org br.com.fibratycoon --project-name fibra_tycoon
+
+      - run: flutter pub get
+
+      - name: Ícone e splash
+        run: |
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+
+      - name: Análise estática
+        run: flutter analyze --no-fatal-infos
+
+      - name: Testes
+        run: flutter test
+
+      # Sem keystore própria, o template do Flutter assina o release com a
+      # chave de debug: instala no celular, mas NÃO serve para a Play Store.
+      - name: Build do APK
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fibra-tycoon-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
