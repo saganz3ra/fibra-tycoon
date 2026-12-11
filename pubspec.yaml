@@ -29,7 +29,9 @@ flutter:
 # Ícone: rode `dart run flutter_launcher_icons` depois de trocar os PNGs.
 flutter_launcher_icons:
   android: true
-  ios: true
+  # iOS fica para depois (o CI só gera android/). Mude para true quando
+  # rodar `flutter create --platforms=ios`.
+  ios: false
   image_path: "assets/icon/icon.png"
   adaptive_icon_background: "#0E1A2B"
   adaptive_icon_foreground: "assets/icon/foreground.png"
@@ -37,6 +39,9 @@ flutter_launcher_icons:
 
 # Splash: rode `dart run flutter_native_splash:create`.
 flutter_native_splash:
+  android: true
+  ios: false
+  web: false
   color: "#0E1A2B"
   image: "assets/icon/foreground.png"
   android_12:

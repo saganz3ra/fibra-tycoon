@@ -14,9 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -32,16 +32,20 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Análise estática
+        id: analyze
+        continue-on-error: true
+        run: flutter analyze --no-fatal-infos
+
+      - name: Testes
+        id: tests
+        continue-on-error: true
+        run: flutter test
+
       - name: Ícone e splash
         run: |
           dart run flutter_launcher_icons
           dart run flutter_native_splash:create
-
-      - name: Análise estática
-        run: flutter analyze --no-fatal-infos
-
-      - name: Testes
-        run: flutter test
 
       # Sem keystore própria, o template do Flutter assina o release com a
       # chave de debug: instala no celular, mas NÃO serve para a Play Store.
@@ -53,3 +57,9 @@ jobs:
           name: fibra-tycoon-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+
+      # Análise e testes rodam até o fim (para mostrar todos os erros de uma
+      # vez), mas qualquer falha deixa a execução vermelha.
+      - name: Falhar se análise ou testes falharam
+        if: steps.analyze.outcome == 'failure' || steps.tests.outcome == 'failure'
+        run: exit 1
