@@ -12,7 +12,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
@@ -28,7 +28,10 @@ jobs:
 
       # O repositório não versiona android/ e ios/: o Flutter gera aqui.
       - name: Gerar pastas de plataforma
-        run: flutter create . --platforms=android --org br.com.fibratycoon --project-name fibra_tycoon
+        run: |
+          flutter create . --platforms=android --org br.com.fibratycoon --project-name fibra_tycoon
+          # O create gera um teste de exemplo (MyApp) que não existe aqui.
+          rm -f test/widget_test.dart
 
       - run: flutter pub get
 
@@ -40,7 +43,7 @@ jobs:
       - name: Testes
         id: tests
         continue-on-error: true
-        run: flutter test
+        run: flutter test --timeout 60s
 
       - name: Ícone e splash
         run: |

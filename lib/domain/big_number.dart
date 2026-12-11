@@ -87,7 +87,9 @@ abstract final class MoneyFormatter {
     return '${text.replaceAll('.', ',')} ${suffixes[group]}';
   }
 
-  static double _pow1000(int group) => math.pow(1000, group).toDouble();
+  // 1000.0 (double) e não 1000 (int): `math.pow` com dois ints devolve int,
+  // que estoura em 9,2e18 e dava loop infinito acima de 1e21.
+  static double _pow1000(int group) => math.pow(1000.0, group).toDouble();
 
   static String _fixed(double m) {
     if (m < 10) return m.toStringAsFixed(2);
